@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Athletics Malawi — Meets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --navy:#0e2a43; --blue:#1a5276; --green:#1e8e4e; --line:#e4ebf1; --ink:#1c2833; --muted:#5d6d7e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:#f4f7fa; }
+  header { background:linear-gradient(135deg,#0e2a43,#1a5276); color:#fff; padding:28px 20px 22px; }
+  header .wrap, main { max-width:980px; margin:0 auto; }
+  .brand { font-size:13px; letter-spacing:.14em; text-transform:uppercase; opacity:.8; }
+  h1 { margin:6px 0 4px; font-size:28px; }
+  header p { margin:0; opacity:.9; max-width:640px; }
+  .actions { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  a.btn, button.btn { border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; text-decoration:none; font-size:14px; }
+  .btn-light { background:#fff; color:var(--navy); }
+  .btn-green { background:var(--green); color:#fff; }
+  main { padding:22px 16px 60px; }
+  .grid { display:grid; grid-template-columns:1.4fr .8fr; gap:18px; }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow:0 1px 2px rgba(14,42,67,.04); }
+  .meet { display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-bottom:1px solid var(--line); }
+  .meet:last-child { border-bottom:0; }
+  .datebox { min-width:64px; text-align:center; background:#eef4f8; border-radius:8px; padding:8px 6px; }
+  .datebox b { display:block; font-size:18px; color:var(--navy); }
+  .datebox span { font-size:11px; text-transform:uppercase; color:var(--muted); }
+  .meet h3 { margin:0 0 4px; font-size:16px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; border-radius:99px; padding:2px 8px; margin-right:6px; }
+  .pill.road { background:#e8f6ee; color:#146c39; }
+  .pill.track { background:#eaf2fb; color:#1a5276; }
+  .pill.field { background:#fdf2e9; color:#a04000; }
+  .pill.combined { background:#f5eef8; color:#6c3483; }
+  .pill.done { background:#eaecee; color:#2c3e50; }
+  .pill.open { background:#fdebd0; color:#9a7d0a; }
+  .pill.draft { background:#f4f6f7; color:#7f8c8d; }
+  label { display:block; font-size:12px; font-weight:700; margin:10px 0 4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid #d5dee6; border-radius:8px; font:inherit; }
+  .note { font-size:13px; color:var(--muted); }
+  .detail { margin-top:8px; background:#f8fbfd; border-radius:8px; padding:10px 12px; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:8px 0 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Athletics Malawi · Competition platform</div>
+    <h1>Meets</h1>
+    <p>National calendar of road, track and field competitions. The BT42.195km Race is Meet 1. New meets are stored on this browser until the shared backend is switched on.</p>
+    <div class="actions">
+      <a class="btn btn-light" href="index.html">Open BT42.195km Race site</a>
+      <a class="btn btn-light" href="index.html#results">BT42 results</a>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin:0 0 8px">Calendar</h2>
+      <p class="note" id="count-line"></p>
+      <div id="meet-list"></div>
+    </section>
+    <section class="card">
+      <h2 style="margin:0">Create a meet</h2>
+      <p class="note">Chair draft. It appears on this calendar immediately.</p>
+      <form id="meet-form">
+        <label>Meet name</label>
+        <input name="name" required placeholder="National Championships 2027" />
+        <label>Date</label>
+        <input name="date" type="date" required />
+        <label>Venue</label>
+        <input name="venue" required placeholder="Kamuzu Stadium, Blantyre" />
+        <label>Type</label>
+        <select name="type">
+          <option value="road">Road</option>
+          <option value="track">Track</option>
+          <option value="field">Field</option>
+          <option value="combined">Combined</option>
+        </select>
+        <label>Status</label>
+        <select name="status">
+          <option value="draft">Draft</option>
+          <option value="open">Entries open</option>
+          <option value="done">Completed</option>
+        </select>
+        <button class="btn btn-green" type="submit" style="margin-top:14px">Add meet</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer>Athletics Malawi meets · first deliverable · BT42.195km Race remains the live road meet</footer>
+<script>
+(function () {
+  var KEY = 'am_meets_v1';
+  var SEED = [{
+    id: 'bt42-2026',
+    name: 'BT42.195km Race — 8th edition',
+    date: '2026-09-27',
+    venue: 'Kamuzu Stadium, Blantyre',
+    type: 'road',
+    status: 'done',
+    href: 'index.html',
+    programme: ['42.195 km Marathon', '10 km', '5 km Fun Run'],
+    locked: true
+  }];
+  function load() {
+    try {
+      var extra = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!Array.isArray(extra)) extra = [];
+      return SEED.concat(extra.filter(function (m) { return m && m.id !== 'bt42-2026'; }));
+    } catch (e) { return SEED.slice(); }
+  }
+  function saveExtra(list) {
+    localStorage.setItem(KEY, JSON.stringify(list.filter(function (m) { return !m.locked; })));
+  }
+  function fmt(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return { day: d.getDate(), mon: d.toLocaleString('en', { month: 'short' }) };
+  }
+  function render() {
+    var list = load().slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    document.getElementById('count-line').textContent = list.length + ' meet' + (list.length === 1 ? '' : 's') + ' on this calendar.';
+    document.getElementById('meet-list').innerHTML = list.map(function (m) {
+      var dt = fmt(m.date);
+      var prog = (m.programme || []).map(function (p) { return '<li>' + p + '</li>'; }).join('');
+      var open = m.href
+        ? '<a class="btn btn-green" href="' + m.href + '">Open meet site</a>'
+        : '<span class="note">Programme desk comes in the next deliverable.</span>';
+      return '<article class="meet"><div class="datebox"><b>' + dt.day + '</b><span>' + dt.mon + '</span></div><div><h3>' + m.name + '</h3><div class="meta"><span class="pill ' + m.type + '">' + m.type + '</span><span class="pill ' + m.status + '">' + m.status + '</span> ' + m.venue + '</div>' + (prog ? '<ul class="detail">' + prog + '</ul>' : '') + '<div style="margin-top:8px">' + open + '</div></div></article>';
+    }).join('');
+  }
+  document.getElementById('meet-form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target;
+    var extra = [];
+    try { extra = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { extra = []; }
+    extra.push({
+      id: 'meet-' + Date.now().toString(36),
+      name: f.name.value.trim(),
+      date: f.date.value,
+      venue: f.venue.value.trim(),
+      type: f.type.value,
+      status: f.status.value,
+      programme: [],
+      locked: false
+    });
+    saveExtra(extra);
+    f.reset();
+    render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>
