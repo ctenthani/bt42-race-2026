@@ -528,6 +528,9 @@ function mergeState(current, body, role) {
 }
 
 exports.handler = async (event) => {
+  // Legacy Netlify functions need the invocation's Blobs context.
+  if (event.blobs) require('@netlify/blobs').connectLambda(event);
+
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: corsHeaders(), body: '' };
   }
