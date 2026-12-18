@@ -28,8 +28,8 @@ function emptyState() {
 async function blobsRead() {
   try {
     const { getStore } = require('@netlify/blobs');
-    const siteID = envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID');
-    const token = envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN');
+    const siteID = envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID') || envNonEmpty('BLOBS_SITE_ID');
+    const token = envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('BLOBS_TOKEN');
     const store = siteID && token
       ? getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' })
       : getStore({ name: STORE_NAME, consistency: 'strong' });
@@ -60,7 +60,7 @@ async function jsonbinRead() {
 }
 
 async function fetchForms() {
-  const siteID = envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID');
+  const siteID = envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID') || envNonEmpty('BLOBS_SITE_ID');
   const token = envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('NETLIFY_BLOBS_TOKEN');
   if (!siteID || !token) return [];
   try {
@@ -119,7 +119,16 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' };
   }
   try {
-    let state = (await blobsRead()) || (await jsonbinRead()) || emptyState();
+    // Match the authenticated sync preference. An empty Blobs store must not
+    // hide the existing JSONBin race archive.
+    const explicitBlobs = !!((envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID') || envNonEmpty('BLOBS_SITE_ID')) && (envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('BLOBS_TOKEN')));
+    const readers = explicitBlobs ? [blobsRead, jsonbinRead] : [jsonbinRead, blobsRead];
+    let state = null;
+    for (const read of readers) {
+      const candidate = await read();
+      if (Array.isArray(candidate?.registrations) && candidate.registrations.length) { state = candidate; break; }
+    }
+    if (!state) return json(503, { ok: false, rows: [], error: 'The race archive is temporarily unavailable. Please try again later.' });
     const forms = await fetchForms();
     const regs = mergeRegs(state.registrations || [], forms);
     const fins = state.finishes || {};
