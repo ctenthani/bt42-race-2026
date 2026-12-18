@@ -2135,6 +2135,15 @@
     return xml;
   }
 
+  function downloadRaceBackup() {
+    if (!canDownloadStartList()) return;
+    const registrations = JSON.parse(localStorage.getItem('bt42_registrations') || '[]');
+    const backup = {format:'bt42-race-backup-v1', exportedAt:new Date().toISOString(), registrations, bibs:loadBibs(), finishes:loadFinishes()};
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'BT42-race-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
   function downloadStartList() {
     if (!canDownloadStartList()) {
       alert('Only the Chair and nkanyenda can download the start list.');
@@ -2180,6 +2189,7 @@
     const btn = $('#btn-start-list');
     if (!btn) return;
     btn.onclick = downloadStartList;
+    const backupBtn = $('#btn-race-backup'); if (backupBtn) backupBtn.onclick = downloadRaceBackup;
     const pack = $('#btn-race-pack');
     if (pack) pack.onclick = downloadRaceDocumentPack;
   }
@@ -2802,7 +2812,7 @@
       <strong>Payment verification (Verify / Reject)</strong> — <em>Chair only</em>.
       ${canPayment() ? '' : '<br><span class="pay-status pay-wait">Payment verify requires an Ops or Chair login.</span>'}
       <br>Pay to National Bank of Malawi account <code>782637</code> (reference: name + mobile).
-      ${canDownloadStartList() ? '<br><button type="button" class="btn-mini" id="btn-start-list">Download start list (Excel · one sheet per race)</button>' : ''}
+      ${canDownloadStartList() ? '<br><button type="button" class="btn-mini" id="btn-race-backup">Download race backup</button> <button type="button" class="btn-mini" id="btn-start-list">Download start list (Excel · one sheet per race)</button>' : ''}
       <button type="button" class="btn btn-primary" id="btn-race-pack" style="margin-left:8px">Print race PDFs (start lists, laps, finish sheets)</button>
       ${canBibs() ? ' <button type="button" class="btn-mini" id="btn-assign-all">Assign all missing bibs</button>' : ''}
       ${isChair ? ' <button type="button" class="btn-mini" id="btn-apply-startlist">Apply Chair late start-list</button> <button type="button" class="btn-mini" id="btn-recover-emails">Recover emails from Forms</button>' : ''}
