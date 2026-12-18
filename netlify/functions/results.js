@@ -25,12 +25,12 @@ function emptyState() {
   return { registrations: [], bibs: {}, finishes: {}, payments: {}, updatedAt: null };
 }
 
-async function blobsRead() {
+async function blobsRead(auto = false) {
   try {
     const { getStore } = require('@netlify/blobs');
     const siteID = envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID') || envNonEmpty('BLOBS_SITE_ID');
     const token = envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('BLOBS_TOKEN');
-    const store = siteID && token
+    const store = siteID && token && !auto
       ? getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' })
       : getStore({ name: STORE_NAME, consistency: 'strong' });
     const raw = await store.get(STATE_KEY, { type: 'json' });
@@ -125,7 +125,7 @@ exports.handler = async (event) => {
     // Match the authenticated sync preference. An empty Blobs store must not
     // hide the existing JSONBin race archive.
     const explicitBlobs = !!((envNonEmpty('NETLIFY_SITE_ID') || envNonEmpty('SITE_ID') || envNonEmpty('BLOBS_SITE_ID')) && (envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('BLOBS_TOKEN')));
-    const readers = explicitBlobs ? [blobsRead, jsonbinRead] : [jsonbinRead, blobsRead];
+    const readers = explicitBlobs ? [blobsRead, jsonbinRead, () => blobsRead(true)] : [jsonbinRead, () => blobsRead(true)];
     let state = null;
     for (const read of readers) {
       const candidate = await read();

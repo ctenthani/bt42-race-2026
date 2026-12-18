@@ -85,11 +85,11 @@ function blobsCredentials() {
   return { siteID, token, ready: !!(siteID && token) };
 }
 
-async function blobsRead() {
+async function blobsRead(auto = false) {
   const { getStore } = require('@netlify/blobs');
   const { siteID, token, ready } = blobsCredentials();
   let store;
-  if (ready) {
+  if (ready && !auto) {
     store = getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' });
   } else {
     // Auto context on Netlify (works on many deploys)
@@ -100,11 +100,11 @@ async function blobsRead() {
   return Object.assign(emptyState(), raw);
 }
 
-async function blobsWrite(state) {
+async function blobsWrite(state, auto = false) {
   const { getStore } = require('@netlify/blobs');
   const { siteID, token, ready } = blobsCredentials();
   let store;
-  if (ready) {
+  if (ready && !auto) {
     store = getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' });
   } else {
     store = getStore({ name: STORE_NAME, consistency: 'strong' });
@@ -313,7 +313,7 @@ async function readState() {
   }
   // Last resort: Blobs auto-context
   try {
-    return { state: await blobsRead(), backend: 'blobs-auto' };
+    return { state: await blobsRead(true), backend: 'blobs-auto' };
   } catch (e) {
     errors.push('blobs-auto: ' + (e && e.message ? e.message : String(e)));
   }
@@ -342,7 +342,7 @@ async function writeState(state) {
     }
   }
   try {
-    await blobsWrite(state);
+    await blobsWrite(state, true);
     return 'blobs-auto';
   } catch (e) {
     errors.push('blobs-auto: ' + (e && e.message ? e.message : String(e)));
