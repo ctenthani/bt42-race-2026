@@ -132,8 +132,10 @@ exports.handler = async (event) => {
       if (Array.isArray(candidate?.registrations) && candidate.registrations.length) { state = candidate; break; }
     }
     if (!state) return json(503, { ok: false, rows: [], error: 'The race archive is temporarily unavailable. Please try again later.' });
-    const forms = await fetchForms();
-    const regs = mergeRegs(state.registrations || [], forms);
+    // The curated race archive is authoritative. Old form submissions can
+    // reintroduce corrected names, duplicate bibs and stale finish times.
+    const forms = [];
+    const regs = state.registrations || [];
     const fins = state.finishes || {};
     const bibs = state.bibs || {};
     const rows = regs.map((r, i) => {
