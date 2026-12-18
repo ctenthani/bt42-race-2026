@@ -32,7 +32,7 @@ async function blobsRead(auto = false) {
     const token = envNonEmpty('NETLIFY_BLOBS_TOKEN') || envNonEmpty('NETLIFY_AUTH_TOKEN') || envNonEmpty('BLOBS_TOKEN');
     const store = siteID && token && !auto
       ? getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' })
-      : getStore({ name: STORE_NAME, consistency: 'strong' });
+      : getStore({ name: STORE_NAME, consistency: auto ? 'eventual' : 'strong' });
     const raw = await store.get(STATE_KEY, { type: 'json' });
     if (!raw || typeof raw !== 'object') return null;
     return Object.assign(emptyState(), raw);

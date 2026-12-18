@@ -93,7 +93,7 @@ async function blobsRead(auto = false) {
     store = getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' });
   } else {
     // Auto context on Netlify (works on many deploys)
-    store = getStore({ name: STORE_NAME, consistency: 'strong' });
+    store = getStore({ name: STORE_NAME, consistency: auto ? 'eventual' : 'strong' });
   }
   const raw = await store.get(STATE_KEY, { type: 'json' });
   if (!raw || typeof raw !== 'object') return emptyState();
@@ -107,7 +107,7 @@ async function blobsWrite(state, auto = false) {
   if (ready && !auto) {
     store = getStore({ name: STORE_NAME, siteID, token, consistency: 'strong' });
   } else {
-    store = getStore({ name: STORE_NAME, consistency: 'strong' });
+    store = getStore({ name: STORE_NAME, consistency: auto ? 'eventual' : 'strong' });
   }
   await store.setJSON(STATE_KEY, state);
   if (state && state.signatures && typeof state.signatures === 'object') {
